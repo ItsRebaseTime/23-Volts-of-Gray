@@ -1,0 +1,43 @@
+* Untested draft: one output channel of a standalone powerline LED driver.
+* Generic models and an ASSUMED load; checks plausibility only, not a real design.
+* SPDX-License-Identifier: AGPL-3.0-or-later
+.param vsup=24 vreg=10.5 rload=200 cline=10n
+Vsup vin 0 {vsup}
+* Logic: DATA pin, 3.3 V, drives M2 directly. Bit 0 then bit 1 then marker (pin timing, us)
+Vdat dat 0 PWL(0 0 10u 0 10.001u 3.3 14u 3.3 14.001u 0 18u 0 18.001u 3.3 22u 3.3 22.001u 0 28.5u 0 28.501u 3.3 30.5u 3.3 30.501u 0 42u 0 42.001u 3.3 44u 3.3 44.001u 0 60u 0)
+* Level shifter and gate drive
+M2 d2 dat 0 0 NM
+Cm2 dat 0 20p
+Dz d2 g DZ12          ; zener: anode d2, cathode g
+Cs d2 g 1n            ; speed-up across the zener
+R1 vin g 270
+Rgs vin g 10k
+* High-side switch
+M1 line g vin vin PM
+Cgs g vin 1.2n
+Cgd g line 0.3n
+* Low level: regulated rail through a Schottky
+Vreg reg 0 {vreg}
+D1 reg line DS
+* Load (assumed): resistance + line capacitance
+Rl line 0 {rload}
+Cl line 0 {cline}
+.model NM NMOS(LEVEL=1 VTO=1.8 KP=0.15 LAMBDA=0.02)
+.model PM PMOS(LEVEL=1 VTO=-3 KP=2 LAMBDA=0.01)
+.model DZ12 D(IS=1e-14 BV=12 IBV=5m CJO=30p)
+.model DS D(IS=1e-6 N=1.05 RS=0.05 CJO=50p)
+.control
+tran 5n 60u
+meas tran vhi max v(line) from=10u to=60u
+meas tran vlo min v(line) from=10u to=60u
+meas tran qgate max v(g) from=10u to=60u
+meas tran pk_i max i(Vsup) from=10u to=60u
+meas tran b0_rise  when v(line)=16.5 rise=1 cross=1
+meas tran b0_fall  when v(line)=16.5 fall=1
+meas tran b1_rise  when v(line)=16.5 rise=2
+meas tran b1_fall  when v(line)=16.5 fall=2
+meas tran mk_rise  when v(line)=16.5 rise=3
+meas tran mk_fall  when v(line)=16.5 fall=3
+meas tran gmin min v(g) from=10u to=60u
+.endc
+.end

@@ -1,0 +1,17 @@
+# Flash backups of the device under test. Device-specific, vendor-encrypted, never commit.
+dump/
+
+# Raw scope / logic captures (hundreds of MB, device-specific).
+captures/
+
+# Private working material: app packages, third-party documentation copies,
+# serial and phone logs, raw API replies. Never commit.
+private/
+
+# Generated
+__pycache__/
+*.py[cod]
+*.npy
+*.npz
+*.bin
+*.log
