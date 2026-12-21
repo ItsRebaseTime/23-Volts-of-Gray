@@ -43,6 +43,10 @@ the pin timing (the WLED bus type should expose the six values) until the *line*
 
 ## Block diagram
 
+![diagram](../diagrams/driver-1.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
     ESP["ESP32<br/>3.3 V logic"] -- "DATA" --> LS["Level shifter<br/>M2 + 12 V zener"]
@@ -55,6 +59,8 @@ flowchart LR
     LINE --> LEDS["LED string<br/>(2 wires)"]
     LEDS --> RET["Return = supply ground"]
 ```
+
+</details>
 
 ## Schematic (one output channel)
 

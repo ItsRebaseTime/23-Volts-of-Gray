@@ -54,6 +54,10 @@ The controller cannot simply be reflashed. Its ESP32 has flash encryption and se
 firmware would not boot on it. That led to the approach used here: treat the controller as a black box and measure
 what it does.
 
+![diagram](docs/diagrams/readme-1.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
     A[Read chip and eFuse state<br/>read-only] --> B{Flash readable?}
@@ -66,6 +70,8 @@ flowchart LR
     H --> I[Probe ESP32 pins<br/>find data and enable]
     I --> J[WLED bus type<br/>planned]
 ```
+
+</details>
 
 ## Hardware under test
 
@@ -124,6 +130,10 @@ extra delay on the falling edge.
 The charts below show one symbol each. The time axis units are **tenths of a microsecond** (the number 40 means
 4.0 µs). The ESP32 pin rises 0.1 µs before the line and falls about 1.4 µs before it.
 
+![diagram](docs/diagrams/readme-2.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 gantt
     title Bit 0 (axis in tenths of a microsecond)
@@ -136,6 +146,12 @@ gantt
     HIGH 5.2 us :active, l0h, 1, 52ms
     LOW 2.8 us  :done, l0l, after l0h, 28ms
 ```
+
+</details>
+
+![diagram](docs/diagrams/readme-3.png)
+
+<details><summary>Mermaid source</summary>
 
 ```mermaid
 gantt
@@ -150,6 +166,12 @@ gantt
     LOW 5.2 us  :done, l1l, after l1h, 52ms
 ```
 
+</details>
+
+![diagram](docs/diagrams/readme-4.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 gantt
     title Marker (axis in tenths of a microsecond)
@@ -163,9 +185,15 @@ gantt
     LOW 10.3 us  :done, lml, after lmh, 103ms
 ```
 
+</details>
+
 ### Packet
 
 Each LED gets one packet: a marker followed by 35 bits. Every field is sent **least significant bit first**.
+
+![diagram](docs/diagrams/readme-5.png)
+
+<details><summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -176,6 +204,8 @@ flowchart LR
     G --> B["blue<br/>8 bits"]
     B --> N["next marker"]
 ```
+
+</details>
 
 | Value sent | Bits on the wire (first to last) |
 |---|---|
@@ -194,6 +224,10 @@ Both outputs transmit their own 300 packets in parallel. A frame starts with a s
 line held high for about 70 to 83 µs instead of 5.2 µs (about 130 to 150 µs in the first 1.2 s after power-up).
 In every other frame an extra fixed packet precedes address 1. Its meaning is not known.
 
+![diagram](docs/diagrams/readme-6.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
     SYNC["frame start<br/>first start bit stretched to 70 - 83 µs"] --> P1["packet address 1"]
@@ -204,10 +238,16 @@ flowchart LR
     X["every other frame:<br/>one extra fixed packet"] -.-> SYNC
 ```
 
+</details>
+
 ### Power sequencing
 
 The ESP32 pin GPIO19 is the LED power enable (active high). Turning on and off through the controller's API gives
 this sequence (the timings are host-side, with about 20 ms uncertainty, except where noted):
+
+![diagram](docs/diagrams/readme-7.png)
+
+<details><summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -228,6 +268,8 @@ sequenceDiagram
     EN->>L: line drops to 0 V in under 0.2 ms
 ```
 
+</details>
+
 Setting black (0, 0, 0) is different from off: the power stays on and the controller keeps sending all-zero frames.
 
 ### Which ESP32 pins do what
@@ -244,6 +286,10 @@ Pins 18 and 21 might drive a status LED. That is an untested guess.
 
 ### What is between the ESP32 and the LEDs
 
+![diagram](docs/diagrams/readme-8.png)
+
+<details><summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
     PSU["24 V supply"] --> STAGE
@@ -253,6 +299,8 @@ flowchart LR
     STAGE["Power stage<br/>(MOSFETs, not yet documented)<br/>makes the 23 V and 10 V levels"] --> O1["LED output 1<br/>300 LEDs"]
     STAGE --> O2["LED output 2<br/>300 LEDs"]
 ```
+
+</details>
 
 Its behavior is known from outside: a base level of about 10 V while the enable is high, with the data pin
 switching the line up to about 23 V, with the delays given above. Its parts and topology are not known.
