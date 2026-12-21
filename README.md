@@ -352,11 +352,34 @@ raw files, or third-party material that does not belong in a public repository.
 
 ## Open questions and roadmap
 
-- [ ] Document the power stage (part numbers and topology) from the board.
+### RGBW strings
+
+- [ ] Capture the LED line of an RGBW string running on its original controller (probes on the LED wires, ground to the supply ground).
+  - [ ] Known colors: pure red, green, blue and white, plus black.
+  - [ ] A few brightness steps of one channel, to find the bit positions.
+  - [ ] Power-up and power-down sequences.
+- [ ] Decode the packets and compare them with the RGB format (35 bits: 2 start bits, 9-bit address, R, G, B).
+  - [ ] Packet length, position of the white byte, address width.
+  - [ ] Symbol timing (bit 0, bit 1, marker, frame sync).
+  - [ ] Whether the extra packet seen every other frame on the RGB string is also present.
+- [ ] Add the findings to [docs/protocol.md](docs/protocol.md).
+- [ ] Extend the WLED bus type for white (new type, 4-byte pixel layout, longer packet) only after the capture confirms the format.
+
+### RGB strings and the WLED bus type
+
+- [x] Add a native WLED bus type that produces the symbol timing above (RMT peripheral, configurable enable pin with the
+      50 ms start-up delay). Checked on an RGB string with a scope: color order, power-up gap (about 53 ms with a 50 ms
+      relay delay), frame sync, packet decoding and the turn-off drop. The LEDs behave as with the original controller.
+- [ ] Last frames before the power drops on turn-off (do the LEDs go dark first?).
 - [ ] Find out what the fixed extra packet in every other frame is for, and whether the exact sync length matters.
+- [ ] Long-run stability and behavior under Wi-Fi load.
+- [ ] Check that all 300 LEDs on both strings light correctly, including the far ends.
+- [ ] Settings page: hide the parallel and bit-bang driver choices for this type.
+- [ ] Document the power stage (part numbers and topology) from the board.
 - [ ] Check other Twinkly Pro models, longer strings and other firmware versions.
-- [ ] Add a native WLED bus type that produces the symbol timing above (the RMT peripheral is the natural choice),
-      with a configurable enable pin and the 50 ms start-up delay.
+
+### Driver stage for users without the controller
+
 - [x] Draft a compatible power stage for a standalone ESP32 board: [docs/hardware/driver-schematic.md](docs/hardware/driver-schematic.md)
       (simulated only, **untested** on real LEDs).
 - [ ] Build and test that stage on a current-limited supply, measure the string current and the LEDs' timing tolerance.
